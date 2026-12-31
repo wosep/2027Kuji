@@ -49,7 +49,7 @@ test('invalid input and cross-site requests never consume a prize',async()=>{
 });
 test('built Worker serves demo, CSS, JS and real APIs without cross-contaminating inventory',async()=>{
  const DB=database();
- for(const path of ['/','/preview','/style.css','/app.js','/favicon.svg']){const r=await worker.fetch(new Request('https://kuji.test'+path),{DB});assert.equal(r.status,200);const text=await r.text();assert.ok(text.length>50);assert.ok(!text.includes('__PRIZE_CATALOG__'));}
+ for(const path of ['/','/preview','/style.css','/theme.css','/app.js','/favicon.svg']){const r=await worker.fetch(new Request('https://kuji.test'+path),{DB});assert.equal(r.status,200);const text=await r.text();assert.ok(text.length>50);assert.ok(!text.includes('__PRIZE_CATALOG__'));}
  assert.equal((await getState(DB)).remaining,20);
  const post=await worker.fetch(request('통합확인',8),{DB});assert.equal(post.status,201);
  const state=await worker.fetch(new Request('https://kuji.test/api/state'),{DB});assert.equal((await state.json()).remaining,19);
