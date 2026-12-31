@@ -2,3 +2,71 @@
 @media(max-width:900px){.entry-screen .hero{grid-template-columns:minmax(0,1fr) 300px;min-height:520px}.draw-screen .envelope-grid{gap:16px 18px}.draw-screen .ticket-paper{max-width:105px}}
 @media(max-width:600px){.flow-progress{padding:23px 0 0}.flow-progress ol{gap:15px}.flow-progress li{font-size:12px;gap:5px}.flow-progress li>span{width:21px;height:21px;font-size:11px}.entry-screen .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:auto;gap:0;padding:34px 4px 0;overflow:visible}.entry-screen .hero-copy{text-align:center;align-self:stretch}.entry-screen .hero h1{justify-content:center;font-size:54px;margin:10px 0 17px;gap:9px}.entry-screen .hero-eyebrow{font-size:16px}.entry-screen .title-spark{font-size:27px}.entry-screen .hero-description{font-size:15px;max-width:none;line-height:1.9}.entry-screen .hero-badges{width:auto;justify-content:center;margin-top:17px}.entry-screen .hero-badges span{font-size:12px}.entry-button{max-width:265px;margin-top:24px;min-height:50px;font-size:16px}.entry-screen .hero-art{width:330px;height:248px;margin:4px 0 -15px;transform:scale(.77);transform-origin:center;flex-shrink:0}.entry-screen .hero-kuji{left:32px}.entry-screen .hero-gift{left:16px;bottom:0}.entry-screen .hero-art .art-note{left:81px}.entry-screen .hero-art .art-flower{right:-5px}.flow-heading{padding:31px 9px 23px}.flow-heading h2{font-size:25px;letter-spacing:-.8px}.flow-heading p{font-size:13px;line-height:1.8;margin-top:9px}.step-pill{font-size:11px;margin-bottom:11px}.join-screen .full-prizes{padding:16px 12px}.join-screen .full-prizes .prizes-heading{margin-bottom:17px;padding:0 2px}.prizes-heading h3{font-size:16px}.join-screen .full-prizes .prize-card{padding:8px}.join-screen .full-prizes .prize-art{height:132px}.join-screen .full-prizes .prize-copy h3{font-size:13px}.join-screen .full-prizes .prize-copy p{font-size:12px}.join-form{padding:22px 17px 20px;margin-top:24px}.join-form h3{font-size:18px;margin-bottom:19px}.join-form .name-field input{font-size:16px}.join-form .draw-button{font-size:16px;min-height:50px}.join-caption{font-size:12px}.join-existing h3{font-size:18px}.text-back{margin-top:17px;font-size:12px}.participant-edit{font-size:12px;margin-top:13px}.draw-screen .flow-heading{padding-bottom:21px}.draw-screen .section-tabs{margin-bottom:21px}.draw-screen .section-tabs button{flex:1}.draw-screen .panel{padding:20px 15px}.draw-screen .panel-heading h3{font-size:16px}.draw-screen .envelope-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:15px 11px;padding-top:11px}.draw-screen .ticket-paper{max-width:none;aspect-ratio:1.55}.draw-screen .ticket-mini-label{font-size:21px}.draw-screen .ticket-stub{font-size:17px}.draw-screen .ticket-mini-grip{right:2px;line-height:16px}.draw-screen .progress-track{margin:20px 0 17px}.draw-screen .draw-button{font-size:14px;min-height:50px;margin-top:20px}.agreement-content{padding:34px 20px 24px}.agreement-content h2{font-size:23px}.agreement-content ol{font-size:13px;line-height:1.9;margin:21px 0 24px;padding-left:20px}.agreement-content li+li{margin-top:13px}.agreement-content .draw-button{font-size:16px;min-height:51px}.join-existing{padding:23px 18px}}
 @media(max-width:360px){.flow-progress ol{gap:11px}.flow-progress li{font-size:11px}.entry-screen .hero h1{font-size:49px}.entry-screen .hero-art{transform:scale(.7);margin-bottom:-20px}.draw-screen .envelope-grid{gap:13px 9px}.draw-screen .ticket-mini-label{font-size:19px}.join-screen .full-prizes .prize-art{height:119px}}
+
+/* Centered entry sequence and flat event surfaces. */
+:root{--background:#000;--paper:#111;--pink:#f55bd2;--yellow:#f55bd2;--lime:#b7f658;--violet:#7253f5;--line:#333}
+body{background:#000;background-image:none}
+.site-wrap *, .result-dialog *{text-shadow:none;filter:none;box-shadow:none}
+.flow-progress li[aria-current=step]>span,.draw-button,.draw-button:not(:disabled):hover,.draw-button:not(:disabled):active,.draw-button:disabled,.panel,.prize-card,.prize-card:hover,.result-dialog,.toast,.ticket-paper,.ticket.selected .ticket-paper,.name-field input:focus{box-shadow:none}
+.site-header{border-bottom-color:#242424}.brand svg{color:var(--pink)}
+.hero-art:before,.hero-art .art-shadow{display:none}
+.entry-screen .hero{display:block;min-height:0;padding:38px 0 8px;text-align:center}
+.entry-screen .hero-copy{display:flex;flex-direction:column;align-items:center;max-width:600px;margin:auto}
+.entry-screen .hero h1{justify-content:center;margin:7px 0 0}
+.entry-screen .hero-art{width:330px;height:245px;margin:0 0 -4px;transform:scale(.92);transform-origin:center;flex:none}
+.entry-screen .hero-description{max-width:none;margin:0;line-height:1.85}
+.entry-screen .hero-badges{width:auto;justify-content:center;margin-top:18px}
+.entry-screen .entry-button{width:100%;max-width:290px;margin-top:26px}
+.hero-kuji{background:#161616;border-color:#f55bd2;animation:none}
+.hero-kuji-stub{background:#f55bd2;border-color:#9d3589}.hero-label{background:#f55bd2;border-color:#f55bd2}
+.hero-peel-corner{background:#ffc6f0;border-color:#ffc6f0}
+.gift-box,.gift-lid{background:#b7f658;border-color:#b7f658}.gift-band{background:#f55bd2}
+.hero-art .spark-one,.title-spark{color:#b7f658}.hero-art .art-flower,.hero-art .spark-two{color:#f55bd2}
+.panel,.prize-card{background:#111;border-color:#333;border-radius:12px}
+.prize-card:hover{border-color:#333}.prize-art.has-photo{border:0;border-radius:7px}
+.draw-button,.result-content .draw-button{background:#f55bd2;border-color:#f55bd2;border-radius:9px}
+.draw-button:not(:disabled):hover{background:#ff83df;border-color:#ff83df}
+.progress-track i{background:#f55bd2}.section-tabs button[aria-selected=true]:after{box-shadow:none;background:#f55bd2}
+.ticket{--ticket-fill:#f55bd2}.ticket:nth-child(3n+2){--ticket-fill:#7253f5}.ticket:nth-child(3n){--ticket-fill:#b7f658}
+.ticket-paper,.ticket:not(:disabled):hover .ticket-paper{background:var(--ticket-fill);filter:none;box-shadow:none}
+.ticket.selected .ticket-paper{background:var(--ticket-fill);box-shadow:none;border-color:white}
+.ticket:nth-child(3n+2) .ticket-paper{background:#7253f5;box-shadow:none}.ticket:nth-child(3n) .ticket-paper{background:#b7f658;box-shadow:none}
+.ticket.taken .ticket-paper{background:#272727;box-shadow:none}.ticket.mine .ticket-paper{background:#49243e}
+.flow-heading h2{word-break:keep-all}.draw-screen .flow-heading h2{font-size:29px;line-height:1.55;letter-spacing:-.9px}
+.agreement-content h2{font-size:25px}.agreement-dialog{border:1px solid #444;background:#111;border-radius:15px}
+.result-dialog{background:#111;border-color:#444;border-radius:15px;box-shadow:none}
+.result-dialog::backdrop{background:#000d;backdrop-filter:none}
+.peel-dialog .result-content{padding:38px 28px 25px}.peel-dialog .result-content h2{font-size:24px;line-height:1.5;margin:0}
+.peel-intro{color:#b6acba;margin:12px 0 28px}
+.peel-stage{height:178px;border:0;border-radius:9px;background:#f55bd2;transform:rotate(-2deg);overflow:hidden}
+.peel-cover{background:#f55bd2;color:#260b21;border:0;border-radius:9px;box-shadow:none}
+.peel-cover strong{font-size:43px;letter-spacing:-1px;text-shadow:none}
+.peel-cover>span:not(.peel-cover-flower){font-size:13px;margin-top:7px}
+.peel-cover-flower{color:#30112b;opacity:.3;right:20px;top:16px}
+.peel-dashes{border-color:#a9368e;left:45px;top:12px;bottom:12px}
+.peel-grip{background:#b7f658;color:#38511c;border-color:#658b32;left:calc(var(--peel) + 5px);width:39px;box-shadow:none}
+.peel-curl{background:#ffd7f4;box-shadow:none}
+.peel-under{background:#f55bd2;color:#260b21;font-weight:850;font-size:25px;gap:12px}
+.reveal-spark{font-size:32px;font-style:normal;color:#fff}
+.peel-feedback{min-height:24px;color:#bca9bd;margin:26px 0 8px}.peel-feedback:empty{visibility:hidden}
+.peel-accessible-button{color:#bca9bd}.peel-accessible-button:disabled{visibility:hidden}
+.peel-feedback-error{background:#361629;color:#ffb6db}
+.result-art,.result-art.has-photo{box-shadow:none;border:0;transform:rotate(0);animation:none;border-radius:10px}
+.result-art>b{box-shadow:none;border:0;background:#b7f658}.result-art>.prize-photo{border-radius:6px}
+#result-dialog.is-revealed .result-art{animation:prize-evolve-in .62s cubic-bezier(.2,.9,.25,1.15) both}
+#result-dialog.is-revealed h2{animation:result-title-in .35s ease-out both}
+/* Light belongs only to the brief reveal, followed by a single expansion. */
+.peel-stage.is-charging{animation:kuji-tremble .14s linear infinite,kuji-charge .75s ease-in-out infinite alternate;overflow:visible}
+.peel-stage.is-charging .peel-under{border-radius:9px}
+.peel-stage.is-charging .reveal-spark{animation:charge-turn 1s linear infinite}
+.peel-stage.is-transforming{animation:kuji-evolve .24s ease-in both;overflow:visible}
+.peel-dialog:has(.is-charging) .dialog-close,.peel-dialog:has(.is-transforming) .dialog-close{visibility:hidden}
+@keyframes kuji-tremble{0%,100%{transform:rotate(-2deg) translate(0,0)}25%{transform:rotate(-1deg) translate(2px,-1px)}50%{transform:rotate(-2.8deg) translate(-2px,1px)}75%{transform:rotate(-1.5deg) translate(1px,1px)}}
+@keyframes kuji-charge{from{box-shadow:0 0 15px 2px #f55bd233}to{box-shadow:0 0 42px 10px #f55bd26b}}
+@keyframes charge-turn{to{transform:rotate(180deg)}}
+@keyframes kuji-evolve{0%{transform:rotate(-2deg) scale(1);opacity:1;box-shadow:0 0 40px 10px #f55bd266}55%{transform:rotate(0) scale(.94,1.06);opacity:1}100%{transform:rotate(0) scale(1.13);opacity:0;box-shadow:0 0 60px 20px #f55bd200}}
+@keyframes prize-evolve-in{0%{transform:scale(.45) rotate(-9deg);opacity:0}65%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes result-title-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.entry-screen .hero{padding:32px 0 4px}.entry-screen .hero h1{font-size:54px;margin:9px 0 0}.entry-screen .hero-art{width:330px;height:230px;transform:scale(.82);margin:-3px 0 -7px}.entry-screen .hero-description{font-size:15px}.entry-screen .entry-button{margin-top:24px;max-width:290px}.draw-screen .flow-heading h2{font-size:23px;line-height:1.6}.agreement-content h2{font-size:23px}.peel-dialog .result-content{padding:38px 20px 24px}.peel-dialog .result-content h2{font-size:22px}.peel-stage{height:155px}.peel-cover strong{font-size:38px}.peel-intro{font-size:13px;margin-bottom:26px}.site-wrap footer{padding-top:32px}}
+@media(max-width:360px){.entry-screen .hero h1{font-size:48px}.entry-screen .hero-art{transform:scale(.74);margin:-10px 0 -14px}.draw-screen .flow-heading h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.peel-stage.is-charging,.peel-stage.is-transforming,#result-dialog.is-revealed .result-art,#result-dialog.is-revealed h2{animation:none!important;box-shadow:none!important}.reveal-spark{animation:none!important}}

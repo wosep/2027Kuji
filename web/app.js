@@ -86,7 +86,7 @@ function render() {
   $('draw-button').hidden = !!result;
   // A retry may need to recover a committed last prize after the pool reached zero.
   $('draw-button').disabled = busy || !state || (!attempt && state.remaining===0) || connectionError || !hasConsent();
-  $('draw-button').innerHTML = busy ? '<span class="loading-flower" aria-hidden="true">✿</span> 행운을 꺼내는 중…' : attempt ? '내 추첨 결과 다시 확인하기' : state?.remaining===0 ? '모든 행운이 주인을 찾았어요' : selected ? `${String(selected).padStart(2,'0')}번 쿠지 라벨 뜯기` : '마음에 드는 쿠지를 골라 주세요';
+  $('draw-button').innerHTML = busy ? '두근두근' : attempt ? '내 추첨 결과 다시 확인하기' : state?.remaining===0 ? '모든 행운이 주인을 찾았어요' : selected ? `${String(selected).padStart(2,'0')}번 쿠지 라벨 뜯기` : '마음에 드는 쿠지를 골라 주세요';
   $('draw-caption').textContent=result?'참여해 주셔서 감사해요. 쿠지가 모두 끝나면 다솜이 보내드려요!':'라벨을 끝까지 뜯으면 추첨이 완료돼요. 한 사람당 한 번씩 ♡';
   $('connection-error').hidden=!connectionError;
 }
@@ -101,8 +101,9 @@ $('retry-state').addEventListener('click',()=>void refresh());
 $('refresh-winners').addEventListener('click',async()=>{$('refresh-winners').disabled=true;await refresh();$('refresh-winners').disabled=false;});
 $('draw-button').addEventListener('click',()=>beginPeel());
 $('reset-demo').addEventListener('click',()=>{if(!demo)return;state=empty();result=null;attempt=null;selected=null;clearConsent();$('participant-name').value='';$('result-dialog').close();$('agreement-dialog').close();showError('');showJoinError('');setTab('draw');setStep('entry','replace');render();});
-document.addEventListener('click',e=>{const action=e.target.closest('[data-action]')?.dataset.action;if(action==='draw-tab')setTab('draw');if(action==='go-entry')setStep('entry');if(action==='go-join')setStep('join');if(action==='go-result'){setStep('draw');showResult();}if(action==='close-agreement')$('agreement-dialog').close();if(action==='show-result')showResult();if(action==='close-result')$('result-dialog').close();if(action==='winners-tab'){$('result-dialog').close();setTab('winners');$('tab-winners').focus();}if(action==='copy-result')void copyResult();if(action==='peel-open')finishPeel();if(action==='retry-draw')void runDraw();if(action==='reselect'){$('result-dialog').close();setTab('draw');}});
-$('result-dialog').addEventListener('click',e=>{if(e.target===$('result-dialog'))$('result-dialog').close();});
+document.addEventListener('click',e=>{const action=e.target.closest('[data-action]')?.dataset.action;if(action==='draw-tab')setTab('draw');if(action==='go-entry')setStep('entry');if(action==='go-join')setStep('join');if(action==='go-result'){setStep('draw');showResult();}if(action==='close-agreement')$('agreement-dialog').close();if(action==='show-result')showResult();if(action==='close-result'&&!busy)$('result-dialog').close();if(action==='winners-tab'){$('result-dialog').close();setTab('winners');$('tab-winners').focus();}if(action==='copy-result')void copyResult();if(action==='peel-open')finishPeel();if(action==='retry-draw')void runDraw();if(action==='reselect'){$('result-dialog').close();setTab('draw');}});
+$('result-dialog').addEventListener('click',e=>{if(e.target===$('result-dialog')&&!busy)$('result-dialog').close();});
+$('result-dialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 function beginPeel() {
   if(busy)return;
   if(result){showResult();return;}
@@ -113,8 +114,8 @@ function beginPeel() {
   if(!selected){showError('마음에 드는 쿠지를 하나 골라 주세요.');return;}
   if(!state||(!attempt&&state.remaining===0)||connectionError)return;
   peelProgress=0;peelPointer=null;peelCommitted=false;showError('');
-  $('result-dialog').classList.add('peel-dialog');
-  $('result-content').innerHTML=`<button class="dialog-close" data-action="close-result" aria-label="쿠지 개봉 닫기">×</button>${demo?'<p class="demo-result-label">체험 화면 · 실제 경품은 차감되지 않아요</p>':''}<span class="result-label">${String(selected).padStart(2,'0')}번 쿠지</span><h2 id="result-heading">${esc(name)}님의 행운,<br>쓰윽 뜯어 확인해 보세요!</h2><p class="peel-intro">왼쪽 탭을 잡고 오른쪽 끝까지 끌어 주세요.</p><div class="kuji-paper"><div class="kuji-print"><span>2027년 새해 기념</span><strong>다솜 쿠지</strong><span>꽝 없이, 기분 좋게 ♡</span></div><div class="peel-stage" id="peel-stage" role="slider" tabindex="0" aria-label="쿠지 라벨 뜯기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="라벨을 오른쪽으로 끌어 뜯어 주세요" aria-describedby="peel-feedback" style="--peel:0%"><div class="peel-under" id="peel-under"><span class="peel-question" aria-hidden="true">?</span><span>어떤 행운이 기다릴까요?</span></div><div class="peel-cover" id="peel-cover"><span class="peel-cover-flower" aria-hidden="true">✿</span><strong>당첨 확인</strong><span>쓰윽 뜯어 주세요</span><i class="peel-dashes" aria-hidden="true"></i></div><div class="peel-curl" aria-hidden="true"></div><span class="peel-grip" aria-hidden="true">잡고<br><b>⋮⋮</b></span></div><span class="kuji-serial">제 ${String(selected).padStart(2,'0')}호 · 다솜의 새해 선물</span></div><p class="peel-feedback" id="peel-feedback" role="status">라벨을 끝까지 뜯으면 추첨이 완료돼요.</p><button class="peel-accessible-button" id="peel-open" data-action="peel-open">눌러서 라벨 뜯기</button>`;
+  $('result-dialog').classList.remove('is-revealed');$('result-dialog').classList.add('peel-dialog');
+  $('result-content').innerHTML=`<button class="dialog-close" data-action="close-result" aria-label="쿠지 개봉 닫기">×</button>${demo?'<p class="demo-result-label">체험 화면 · 실제 경품은 차감되지 않아요</p>':''}<h2 id="result-heading">${esc(name)}님,<br>쓰윽 뜯어 확인해 보세요!</h2><p class="peel-intro">왼쪽 탭을 잡고 오른쪽 끝까지 끌어 주세요.</p><div class="peel-stage" id="peel-stage" role="slider" tabindex="0" aria-label="${selected}번 쿠지 라벨 뜯기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="라벨을 오른쪽으로 끌어 뜯어 주세요" aria-describedby="peel-feedback" style="--peel:0%"><div class="peel-under" id="peel-under"><span>두근두근</span><i class="reveal-spark" aria-hidden="true">✦</i></div><div class="peel-cover" id="peel-cover"><span class="peel-cover-flower" aria-hidden="true">✦</span><strong>${selected}번</strong><span>쓰윽 뜯어 주세요</span><i class="peel-dashes" aria-hidden="true"></i></div><div class="peel-curl" aria-hidden="true"></div><span class="peel-grip" aria-hidden="true">잡고<br><b>⋮⋮</b></span></div><p class="peel-feedback" id="peel-feedback" role="status">라벨을 끝까지 뜯으면 추첨이 완료돼요.</p><button class="peel-accessible-button" id="peel-open" data-action="peel-open">눌러서 라벨 뜯기</button>`;
   const stage=$('peel-stage');
   stage.addEventListener('pointerdown',e=>{
     if(peelCommitted||busy||!e.isPrimary||e.button>0)return;
@@ -146,8 +147,8 @@ function updatePeel(progress) {
 function finishPeel() {
   if(peelCommitted||busy)return;peelCommitted=true;peelPointer=null;updatePeel(1);
   const stage=$('peel-stage');if(stage){stage.classList.add('is-opening');stage.classList.remove('dragging');stage.setAttribute('aria-disabled','true');}
-  if($('peel-under'))$('peel-under').innerHTML='<span class="loading-flower" aria-hidden="true">✿</span><span>행운을 꺼내는 중…</span>';
-  if($('peel-feedback'))$('peel-feedback').textContent='다솜이 준비한 선물을 확인하고 있어요.';
+  if($('peel-under'))$('peel-under').innerHTML='<span>두근두근</span><i class="reveal-spark" aria-hidden="true">✦</i>';
+  if($('peel-feedback'))$('peel-feedback').textContent='';
   if($('peel-open'))$('peel-open').disabled=true;
   void runDraw();
 }
@@ -159,6 +160,11 @@ async function runDraw() {
   if(!selected){showError('마음에 드는 쿠지를 하나 골라 주세요.');return;}
   if(!state||(!attempt&&state.remaining===0)||connectionError)return;
   if([...name.normalize('NFKC')].length>16){showError('이름은 1~16자로 입력해 주세요.');return;}
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const revealStarted=performance.now();
+  $('peel-stage')?.classList.add('is-charging');
+  if($('peel-feedback')){$('peel-feedback').textContent='';$('peel-feedback').classList.remove('peel-feedback-error');}
+  if($('peel-open'))$('peel-open').disabled=true;
   busy=true;showError('');attempt??={name,envelope:selected,requestId:crypto.randomUUID(),acceptedRules:RULES_VERSION};
   if(!demo)try{localStorage.setItem(STORE,JSON.stringify(attempt));}catch{}
   render();
@@ -167,15 +173,18 @@ async function runDraw() {
     if(demo){const pool=state.prizes.flatMap(p=>Array.from({length:p.remaining},()=>p.grade));win={name:attempt.name,envelope:attempt.envelope,grade:pool[Math.floor(Math.random()*pool.length)],createdAt:new Date().toISOString()};state={...state,remaining:state.remaining-1,winners:[win,...state.winners],prizes:state.prizes.map(p=>p.grade===win.grade?{...p,remaining:p.remaining-1}:p)};}
     else{const response=await fetch('/api/draw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(attempt),signal:AbortSignal.timeout(18000)});const data=await response.json();if(!response.ok){if(response.status>=400&&response.status<500){attempt=null;try{localStorage.removeItem(STORE);}catch{}if(data.code==='ENVELOPE_TAKEN')selected=null;if(data.code==='AGREEMENT_REQUIRED'){clearConsent();$('result-dialog').close();setStep('join');showJoinError(data.error);}}throw new Error(data.error??'다시 시도해 주세요.');}win=data.winner;}
     result=win;attempt=null;
-    await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:350));
-    showResult();
-  }catch(reason){const message=reason instanceof Error&&!['TimeoutError','AbortError','TypeError'].includes(reason.name)?reason.message:'연결이 잠시 끊겼어요. 같은 추첨을 다시 확인해 주세요.';showError(message);if($('peel-feedback')){$('peel-feedback').textContent=message;$('peel-feedback').classList.add('peel-feedback-error');$('peel-open').textContent=attempt?'같은 추첨 결과 다시 확인':'쿠지 다시 고르기';$('peel-open').dataset.action=attempt?'retry-draw':'reselect';$('peel-open').disabled=false;}}
+    const prize=PRIZES.find(p=>p.grade===win.grade);if(prize?.image){const image=new Image();image.src=prize.image;void image.decode().catch(()=>{});}
+    await new Promise(resolve=>setTimeout(resolve,reducedMotion?0:Math.max(0,1350-(performance.now()-revealStarted))));
+    $('peel-stage')?.classList.remove('is-charging');$('peel-stage')?.classList.add('is-transforming');
+    if(!reducedMotion)await new Promise(resolve=>setTimeout(resolve,240));
+    showResult(true);
+  }catch(reason){$('peel-stage')?.classList.remove('is-charging','is-transforming');const message=reason instanceof Error&&!['TimeoutError','AbortError','TypeError'].includes(reason.name)?reason.message:'연결이 잠시 끊겼어요. 같은 추첨을 다시 확인해 주세요.';showError(message);if($('peel-feedback')){$('peel-feedback').textContent=message;$('peel-feedback').classList.add('peel-feedback-error');$('peel-open').textContent=attempt?'같은 추첨 결과 다시 확인':'쿠지 다시 고르기';$('peel-open').dataset.action=attempt?'retry-draw':'reselect';$('peel-open').disabled=false;}}
   finally{busy=false;render();if(!demo)void refresh();}
 }
-function showResult(){
+function showResult(reveal=false){
   if(!result)return;const p=PRIZES.find(p=>p.grade===result.grade);
-  $('result-dialog').classList.remove('peel-dialog');
-  $('result-content').innerHTML=`<button class="dialog-close" data-action="close-result" aria-label="당첨 결과 닫기">×</button><div class="confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="left:${(i*17+3)%100}%;background:${['#ff73d6','#b1ff4c','#7160ff','#fff7fc'][i%4]};animation-delay:${i*.07}s;transform:rotate(${i*31}deg)"></i>`).join('')}</div>${demo?'<p class="demo-result-label">체험 결과 · 실제 당첨이 아닙니다</p>':''}<span class="result-label">쓰윽, 행운이 열렸어요!</span><h2 id="result-heading">${esc(result.name)}님,<br><span>${result.grade}상</span> 당첨을 축하해요!</h2><div class="result-art ${p.image?'has-photo':''}" style="background:${p.color}">${prizeVisual(p,'',true)}<b>${p.grade}상</b></div><h3>${esc(p.name)}</h3><p class="congrats">${esc(p.message)}</p><p class="collection">쿠지가 모두 끝나면 다솜이 보내드려요 ♡</p><button class="draw-button" data-action="copy-result">당첨 결과 복사하기</button><div class="result-links"><button data-action="winners-tab">친구들 결과 보기</button></div>`;
+  $('result-dialog').classList.remove('peel-dialog');$('result-dialog').classList.toggle('is-revealed',reveal);
+  $('result-content').innerHTML=`<button class="dialog-close" data-action="close-result" aria-label="당첨 결과 닫기">×</button><div class="confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="left:${(i*17+3)%100}%;background:${['#ff73d6','#b1ff4c','#7160ff','#fff7fc'][i%4]};animation-delay:${i*.07}s;transform:rotate(${i*31}deg)"></i>`).join('')}</div>${demo?'<p class="demo-result-label">체험 결과 · 실제 당첨이 아닙니다</p>':''}<h2 id="result-heading">${esc(result.name)}님,<br><span>${result.grade}상</span> 당첨을 축하해요!</h2><div class="result-art ${p.image?'has-photo':''}" style="background:${p.color}">${prizeVisual(p,'',true)}<b>${p.grade}상</b></div><h3>${esc(p.name)}</h3><p class="congrats">${esc(p.message)}</p><p class="collection">쿠지가 모두 끝나면 다솜이 보내드려요 ♡</p><button class="draw-button" data-action="copy-result">당첨 결과 복사하기</button><div class="result-links"><button data-action="winners-tab">친구들 결과 보기</button></div>`;
   if(!$('result-dialog').open)$('result-dialog').showModal();document.querySelector('#result-content .dialog-close')?.focus();
 }
 async function copyResult(){if(!result)return;const p=PRIZES.find(p=>p.grade===result.grade);try{await navigator.clipboard.writeText(`2027년 새해 기념 다솜 쿠지\n${result.name}님 ${result.grade}상 당첨! ${p.name}\n${p.message}`);toast('당첨 결과를 복사했어요!');}catch{toast('화면을 캡처해서 결과를 남겨 주세요.');}}
