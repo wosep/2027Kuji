@@ -6,8 +6,10 @@ const read = path => readFile(resolve(root, path), 'utf8');
 await mkdir(resolve(root, 'dist/server'), { recursive: true });
 await mkdir(resolve(root, 'dist/.openai'), { recursive: true });
 const assets = { '/': await read('web/index.html'), '/preview': await read('web/index.html'), '/style.css': await read('web/style.css'), '/app.js': (await read('web/app.js')).replace('__PRIZE_CATALOG__', JSON.stringify(PRIZES)), '/favicon.svg': await read('public/favicon.svg') };
+const images = {};
+for(const prize of PRIZES){if(prize.image){const bytes=await readFile(resolve(root,'public'+prize.image));images[prize.image]={base64:bytes.toString('base64'),type:prize.image.endsWith('.webp')?'image/webp':prize.image.endsWith('.png')?'image/png':'image/jpeg'};}}
 const source = await read('lib/prizes.mjs') + '\n' + (await read('lib/kuji.mjs')).replace(/^import .*;\n/gm, '');
-const worker = `\nconst ASSETS=${JSON.stringify(assets)};
+const worker = `\nconst ASSETS=${JSON.stringify(assets)};\nconst IMAGES=${JSON.stringify(images)};
 export default {async fetch(request,env){const path=new URL(request.url).pathname.replace(/\\/$/,'')||'/';
 try{
  if(path.startsWith('/api/')){
@@ -19,6 +21,7 @@ try{
   return json({error:'요청 경로를 확인해 주세요.'},404);
  }
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
+ if(Object.hasOwn(IMAGES,path)){const image=IMAGES[path];return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(image.base64),c=>c.charCodeAt(0)),{headers:{'Content-Type':image.type,'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'}});}
  if(!(path in ASSETS))return new Response('페이지를 찾을 수 없습니다.',{status:404});
  const type=path.endsWith('.css')?'text/css':path.endsWith('.js')?'application/javascript':path.endsWith('.svg')?'image/svg+xml':'text/html';
  return new Response(request.method==='HEAD'?null:ASSETS[path],{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':\"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'\"}});

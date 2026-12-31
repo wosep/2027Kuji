@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { draw, getState, getResult } from '../lib/kuji.mjs';
 import worker from '../dist/server/index.js';
+import { PRIZES } from '../lib/prizes.mjs';
 function database() {
   const sqlite=new DatabaseSync(':memory:');
   for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
@@ -54,4 +55,9 @@ test('built Worker serves demo, CSS, JS and real APIs without cross-contaminatin
  const state=await worker.fetch(new Request('https://kuji.test/api/state'),{DB});assert.equal((await state.json()).remaining,19);
  assert.equal((await worker.fetch(new Request('https://kuji.test/missing'),{DB})).status,404);
  assert.equal((await worker.fetch(new Request('https://kuji.test/api/state'),{})).status,503);
+});
+test('all six locally hosted product photos are served byte-for-byte with correct content types',async()=>{
+ const DB=database();
+ for(const prize of PRIZES){assert.ok(prize.image);const response=await worker.fetch(new Request('https://kuji.test'+prize.image),{DB});assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'image/webp');assert.deepEqual(Buffer.from(await response.arrayBuffer()),readFileSync(new URL('../public'+prize.image,import.meta.url)));}
+ assert.equal((await getState(DB)).remaining,20);
 });

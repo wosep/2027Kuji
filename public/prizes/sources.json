@@ -1,0 +1,85 @@
+[
+  {
+    "grade": "A",
+    "source": "Organizer-provided product photo",
+    "title": "더 익스플로러 소비뇽블랑 by 러시안잭 26",
+    "path": "/prizes/a.webp",
+    "size": 13862,
+    "dimensions": [
+      750,
+      750
+    ],
+    "format": "WEBP",
+    "webBytes": 13862
+  },
+  {
+    "grade": "B",
+    "source": "https://gift.kakao.com/product/11671144",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20261228151819_45cbad915aed43e7be24440b9d2c2078.jpg",
+    "title": "[새해 선물 포장] 더 화이트 컬렉션 핸드크림 30mL (3종 중 택1)",
+    "path": "/prizes/b.webp",
+    "size": 636304,
+    "dimensions": [
+      1000,
+      1000
+    ],
+    "format": "JPEG",
+    "webBytes": 52816
+  },
+  {
+    "grade": "C",
+    "source": "https://gift.kakao.com/product/10378188",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20240909122034_0db34e4d73264dd983021ee01b6aa9b5.jpg",
+    "title": "8,000원권",
+    "path": "/prizes/c.webp",
+    "size": 84882,
+    "dimensions": [
+      1000,
+      1000
+    ],
+    "format": "JPEG",
+    "webBytes": 9546
+  },
+  {
+    "grade": "D",
+    "source": "https://gift.kakao.com/product/11561859",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20261008093320_7f7968b53d0b4ffa977c71c3c2e14258.jpg",
+    "title": "(ICE)아메리카노 2잔",
+    "path": "/prizes/d.webp",
+    "size": 80647,
+    "dimensions": [
+      1000,
+      1000
+    ],
+    "format": "JPEG",
+    "webBytes": 29922
+  },
+  {
+    "grade": "E",
+    "source": "https://gift.kakao.com/product/14088822",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20260127154224_deb98cea2cb5450fa78088376d0ecd9c.png",
+    "title": "농심)육개장사발면",
+    "path": "/prizes/e.webp",
+    "size": 758754,
+    "dimensions": [
+      886,
+      885
+    ],
+    "format": "PNG",
+    "webBytes": 32332
+  },
+  {
+    "grade": "F",
+    "source": "https://gift.kakao.com/product/7209457",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20230206144411_710f9e4d58034de5ae5b35c86d50f5c5.jpg",
+    "title": "퍼페티)츄파춥스",
+    "path": "/prizes/f.webp",
+    "size": 57187,
+    "dimensions": [
+      1000,
+      1000
+    ],
+    "format": "JPEG",
+    "webBytes": 11298
+  }
+]
