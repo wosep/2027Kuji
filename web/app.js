@@ -137,7 +137,7 @@ function showResult(){
 }
 async function copyResult(){if(!result)return;const p=PRIZES.find(p=>p.grade===result.grade);try{await navigator.clipboard.writeText(`2027년 새해 기념 다솜 쿠지\n${result.name}님 ${result.grade}상 당첨! ${p.name}\n${p.message}`);toast('당첨 결과를 복사했어요!');}catch{toast('화면을 캡처해서 결과를 남겨 주세요.');}}
 async function init(){
-  if(!demo){try{const saved=JSON.parse(localStorage.getItem(STORE)??'null');if(saved&&typeof saved.name==='string'&&Number.isInteger(saved.envelope)&&typeof saved.requestId==='string'){attempt=saved;selected=saved.envelope;$('participant-name').value=saved.name;const response=await fetch('/api/result?id='+encodeURIComponent(saved.requestId),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(response.ok){result=(await response.json()).winner;attempt=null;}else if(response.status===400){attempt=null;localStorage.removeItem(STORE);}}}catch{} }
+  if(!demo){try{const saved=JSON.parse(localStorage.getItem(STORE)??'null');if(saved&&typeof saved.name==='string'&&Number.isInteger(saved.envelope)&&typeof saved.requestId==='string'){attempt=saved;selected=saved.envelope;$('participant-name').value=saved.name;const response=await fetch('/api/result?id='+encodeURIComponent(saved.requestId),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(response.ok){result=(await response.json()).winner;attempt=null;}else if(response.status===400||response.status===404){attempt=null;selected=null;$('participant-name').value='';localStorage.removeItem(STORE);}}}catch{} }
   render();await refresh();
   if(!demo){setInterval(()=>{if(document.visibilityState==='visible')void refresh();},8000);window.addEventListener('focus',()=>void refresh());}
 }

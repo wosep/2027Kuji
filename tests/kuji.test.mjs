@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, readdirSync } from 'node:fs';
-import { draw, getState, getResult } from '../lib/kuji.mjs';
+import { draw, getState, getResult, applyRequestedTestReset } from '../lib/kuji.mjs';
 import worker from '../dist/server/index.js';
 import { PRIZES } from '../lib/prizes.mjs';
 function database() {
@@ -60,4 +60,17 @@ test('all six locally hosted product photos are served byte-for-byte with correc
  const DB=database();
  for(const prize of PRIZES){assert.ok(prize.image);const response=await worker.fetch(new Request('https://kuji.test'+prize.image),{DB});assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'image/webp');assert.deepEqual(Buffer.from(await response.arrayBuffer()),readFileSync(new URL('../public'+prize.image,import.meta.url)));}
  assert.equal((await getState(DB)).remaining,20);
+});
+test('authorized test reset deletes only the selected old requests and pauses draws while active',async()=>{
+ const DB=database(),first=crypto.randomUUID(),second=crypto.randomUUID();
+ await draw(request('테스트첫째',1,first),DB);await draw(request('둘째',2,second),DB);
+ const config=JSON.stringify({requestIds:[first],expiresAt:Date.now()+60000});
+ assert.equal(await applyRequestedTestReset(DB,config),true);
+ assert.equal((await getResult(DB,first)).status,404);assert.equal((await getResult(DB,second)).status,200);
+ assert.equal((await getState(DB)).remaining,19);
+ const paused=await worker.fetch(request('테스트첫째',1),{DB,KUJI_TEST_RESET:config});assert.equal(paused.status,503);
+ const next=await worker.fetch(request('테스트첫째',1),{DB});assert.equal(next.status,201);
+ await applyRequestedTestReset(DB,config);assert.equal((await getState(DB)).remaining,18);
+ assert.equal(await applyRequestedTestReset(DB,JSON.stringify({requestIds:[second],expiresAt:Date.now()-1})),false);
+ assert.equal((await getResult(DB,second)).status,200);
 });

@@ -15,6 +15,8 @@ try{
  if(path.startsWith('/api/')){
   if(!env.DB)return json({error:'경품 정보를 준비 중입니다. 잠시 후 다시 시도해 주세요.',code:'RETRY'},503);
   const db=typeof env.DB.withSession==='function'?env.DB.withSession('first-primary'):env.DB;
+  const resetting=await applyRequestedTestReset(db,env.KUJI_TEST_RESET);
+  if(resetting&&path==='/api/draw')return json({error:'테스트 기록을 초기화하는 중입니다. 잠시 후 새로고침해 주세요.',code:'RETRY'},503);
   if(path==='/api/state'&&request.method==='GET')return json(await getState(db));
   if(path==='/api/draw'&&request.method==='POST')return await draw(request,db);
   if(path==='/api/result'&&request.method==='GET')return await getResult(db,new URL(request.url).searchParams.get('id')??'');
