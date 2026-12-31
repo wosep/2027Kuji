@@ -28,10 +28,19 @@
   },
   {
     "grade": "C",
+    "source": "https://gift.kakao.com/product/4193918",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20260114114543_7623082e0d144f9c9b86743124249e07.jpg",
+    "title": "이탈리아 명품캔디 포지타노 레몬 오렌지 캔디사탕 200g / 크리스마스 연말 선물 생일 응원선물",
+    "path": "/prizes/c-positano.webp",
+    "size": 989956,
+    "webBytes": 94300
+  },
+  {
+    "grade": "D",
     "source": "https://gift.kakao.com/product/10378188",
     "sourceImage": "https://st.kakaocdn.net/product/gift/product/20240909122034_0db34e4d73264dd983021ee01b6aa9b5.jpg",
     "title": "8,000원권",
-    "path": "/prizes/c.webp",
+    "path": "/prizes/d-life4cuts.webp",
     "size": 84882,
     "dimensions": [
       1000,
@@ -41,45 +50,21 @@
     "webBytes": 9546
   },
   {
-    "grade": "D",
-    "source": "https://gift.kakao.com/product/11561859",
-    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20261008093320_7f7968b53d0b4ffa977c71c3c2e14258.jpg",
-    "title": "(ICE)아메리카노 2잔",
-    "path": "/prizes/d.webp",
-    "size": 80647,
-    "dimensions": [
-      1000,
-      1000
-    ],
-    "format": "JPEG",
-    "webBytes": 29922
-  },
-  {
     "grade": "E",
-    "source": "https://gift.kakao.com/product/14088822",
-    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20260127154224_deb98cea2cb5450fa78088376d0ecd9c.png",
-    "title": "농심)육개장사발면",
-    "path": "/prizes/e.webp",
-    "size": 758754,
-    "dimensions": [
-      886,
-      885
-    ],
-    "format": "PNG",
-    "webBytes": 32332
+    "source": "https://gift.kakao.com/product/12706958",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20260108110104_b1686f6090634a93a1b64508f29a5036.jpg",
+    "title": "모바일 금액권 5,000원",
+    "path": "/prizes/e-daiso.webp",
+    "size": 151641,
+    "webBytes": 9668
   },
   {
     "grade": "F",
-    "source": "https://gift.kakao.com/product/7209457",
-    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20230206144411_710f9e4d58034de5ae5b35c86d50f5c5.jpg",
-    "title": "퍼페티)츄파춥스",
-    "path": "/prizes/f.webp",
-    "size": 57187,
-    "dimensions": [
-      1000,
-      1000
-    ],
-    "format": "JPEG",
-    "webBytes": 11298
+    "source": "https://gift.kakao.com/product/11561213",
+    "sourceImage": "https://st.kakaocdn.net/product/gift/product/20260120174233_2242624c9f7a4da2a29c8445b8313cb4.jpg",
+    "title": "(ICE)아메리카노",
+    "path": "/prizes/f-mega.webp",
+    "size": 74373,
+    "webBytes": 19146
   }
 ]
