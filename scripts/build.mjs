@@ -1,0 +1,29 @@
+import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { PRIZES } from '../lib/prizes.mjs';
+const root = resolve(import.meta.dirname, '..');
+const read = path => readFile(resolve(root, path), 'utf8');
+await mkdir(resolve(root, 'dist/server'), { recursive: true });
+await mkdir(resolve(root, 'dist/.openai'), { recursive: true });
+const assets = { '/': await read('web/index.html'), '/preview': await read('web/index.html'), '/style.css': await read('web/style.css'), '/app.js': (await read('web/app.js')).replace('__PRIZE_CATALOG__', JSON.stringify(PRIZES)), '/favicon.svg': await read('public/favicon.svg') };
+const source = await read('lib/prizes.mjs') + '\n' + (await read('lib/kuji.mjs')).replace(/^import .*;\n/gm, '');
+const worker = `\nconst ASSETS=${JSON.stringify(assets)};
+export default {async fetch(request,env){const path=new URL(request.url).pathname.replace(/\\/$/,'')||'/';
+try{
+ if(path.startsWith('/api/')){
+  if(!env.DB)return json({error:'경품 정보를 준비 중입니다. 잠시 후 다시 시도해 주세요.',code:'RETRY'},503);
+  const db=typeof env.DB.withSession==='function'?env.DB.withSession('first-primary'):env.DB;
+  if(path==='/api/state'&&request.method==='GET')return json(await getState(db));
+  if(path==='/api/draw'&&request.method==='POST')return await draw(request,db);
+  if(path==='/api/result'&&request.method==='GET')return await getResult(db,new URL(request.url).searchParams.get('id')??'');
+  return json({error:'요청 경로를 확인해 주세요.'},404);
+ }
+ if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
+ if(!(path in ASSETS))return new Response('페이지를 찾을 수 없습니다.',{status:404});
+ const type=path.endsWith('.css')?'text/css':path.endsWith('.js')?'application/javascript':path.endsWith('.svg')?'image/svg+xml':'text/html';
+ return new Response(request.method==='HEAD'?null:ASSETS[path],{headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':\"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'\"}});
+}catch(error){console.error('Kuji request failed',error instanceof Error?error.message:'unknown');return json({error:'일시적으로 연결할 수 없습니다. 같은 정보로 다시 시도해 주세요.',code:'RETRY'},503);}}};`;
+await writeFile(resolve(root, 'dist/server/index.js'), source + worker);
+await cp(resolve(root, '.openai/hosting.json'), resolve(root, 'dist/.openai/hosting.json'));
+await cp(resolve(root, 'drizzle'), resolve(root, 'dist/.openai/drizzle'), { recursive: true });
+console.log('Built: dependency-free Worker, 6 prize categories, 20 rewards, shared D1 database.');

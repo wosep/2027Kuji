@@ -1,0 +1,94 @@
+'use strict';
+const PRIZES = __PRIZE_CATALOG__;
+const TOTAL = PRIZES.reduce((n,p)=>n+p.count,0);
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const flower = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 19C9-5 1 28 20 32-3 51 29 66 32 44c6 24 36 6 13-12 24-6 8-36-13-13Z" fill="currentColor" stroke="#40352f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="8" fill="#ffdb62" stroke="#40352f" stroke-width="2"/><path d="M28 32h1m6 0h1m-7 4q3 3 6 0" fill="none" stroke="#40352f" stroke-width="2" stroke-linecap="round"/></svg>';
+document.querySelectorAll('[data-flower]').forEach(el => el.innerHTML = flower);
+const demo = location.pathname.replace(/\/$/,'') === '/preview';
+const empty = () => ({ total: TOTAL, remaining: TOTAL, winners: [], prizes: PRIZES.map(p => ({ ...p, remaining: p.count })) });
+let state = demo ? empty() : null;
+let tab = 'draw', selected = null, busy = false, result = null, attempt = null, connectionError = false, toastTimer;
+const STORE = 'dasom-kuji-2027-attempt-v1';
+if (demo) { $('demo-banner').hidden = false; document.querySelector('.brand').href = '/preview'; $('auto-refresh').textContent = '체험 기록은 새로고침하면 초기화돼요.'; $('refresh-winners').hidden = true; }
+function showError(message) { $('form-error').textContent = message; $('form-error').hidden = !message; }
+function toast(message) { clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false; toastTimer = setTimeout(() => $('toast').hidden = true, 3000); }
+function setTab(next, focus = false) {
+  tab = next;
+  document.querySelectorAll('[data-tab]').forEach(el => { const active = el.dataset.tab === tab; el.setAttribute('aria-selected', String(active)); el.tabIndex = active ? 0 : -1; });
+  $('panel-draw').hidden = tab !== 'draw'; $('panel-prizes').hidden = tab === 'winners'; $('panel-winners').hidden = tab !== 'winners';
+  $('content-grid').classList.toggle('single', tab !== 'draw'); $('panel-prizes').classList.toggle('panel', tab === 'prizes'); $('panel-prizes').classList.toggle('full-prizes', tab === 'prizes');
+  if (tab === 'prizes') { $('panel-prizes').setAttribute('role','tabpanel'); $('panel-prizes').setAttribute('aria-labelledby','tab-prizes'); } else { $('panel-prizes').removeAttribute('role'); $('panel-prizes').removeAttribute('aria-labelledby'); }
+  if (focus) $('tab-' + tab).focus();
+}
+document.querySelectorAll('[data-tab]').forEach(el => {
+  el.addEventListener('click', () => setTab(el.dataset.tab));
+  el.addEventListener('keydown', e => { if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return; e.preventDefault(); const ids = ['draw','prizes','winners']; const index = e.key === 'Home' ? 0 : e.key === 'End' ? 2 : (ids.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : 2)) % 3; setTab(ids[index], true); });
+});
+function render() {
+  $('remaining').textContent = state?.remaining ?? '–'; $('winner-count').textContent = state?.winners.length ?? 0;
+  $('progress').innerHTML = Array.from({length:TOTAL},(_,i) => `<i class="${state && i >= state.remaining ? 'used' : ''}"></i>`).join('');
+  $('progress').setAttribute('aria-label', `남은 쿠지 ${state?.remaining ?? '확인 중'}개`);
+  const taken = new Set(state?.winners.map(w => w.envelope) ?? []);
+  $('envelopes').innerHTML = Array.from({length:TOTAL}, (_,i) => { const n = i+1, used = taken.has(n), mine = result?.envelope === n, chosen = selected === n && !result;
+    return `<button class="ticket ${chosen?'selected':''} ${used?'taken':''} ${mine?'mine':''}" data-envelope="${n}" aria-pressed="${selected === n}" aria-label="${n}번 봉투${used ? mine ? ', 내 당첨 봉투' : ', 추첨 완료' : ''}" ${used || busy || result || !state || attempt || state?.remaining===0 ? 'disabled' : ''}><span class="ticket-paper"><span class="ticket-fold"></span><span class="ticket-seal" aria-hidden="true">${used ? mine ? '♡' : '✓' : '✿'}</span></span><span class="ticket-number">${String(n).padStart(2,'0')}${used ? `<span class="ticket-caption">${mine ? '나의 행운' : '추첨 완료'}</span>` : ''}</span>${chosen ? '<span class="selected-check" aria-hidden="true">✓</span>' : ''}</button>`;
+  }).join('');
+  $('prizes').innerHTML = (state?.prizes ?? PRIZES.map(p=>({...p,remaining:null}))).map(p=>`<a class="prize-card ${p.remaining===0?'exhausted':''}" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${p.grade}상 ${esc(p.name)}, 상품 상세 새 창"><div class="prize-art" style="background:${p.color}"><span class="prize-grade">${p.grade}상</span><span class="prize-emoji" aria-hidden="true">${p.emoji}</span></div><div class="prize-copy"><h3>${esc(p.short)}</h3><p>${esc(p.message)}</p><span class="prize-quantity ${p.remaining===0?'out':''}">${p.remaining===0?'모두 당첨 완료':`<b>${p.remaining??'–'}</b> / ${p.count}개 남음`}</span></div></a>`).join('');
+  const winners = state?.winners ?? [];
+  $('winners').innerHTML = !state ? '<div class="empty-winners">당첨 결과를 불러오는 중이에요.</div>' : !winners.length ? `<div class="empty-winners">${flower}<h3>첫 번째 행운의 주인공을 기다려요</h3><p>봉투 속 선물이 친구들을 기다리고 있어요.</p><button class="small-button" data-action="draw-tab">쿠지 뽑으러 가기</button></div>` : `<div class="winner-list">${winners.map(w=>{const p=PRIZES.find(p=>p.grade===w.grade);return `<article class="winner-row"><span class="winner-emoji" style="background:${p.color}" aria-hidden="true">${p.emoji}</span><div><h3>${esc(w.name)}<span>님</span></h3><p>${esc(p.short)}</p></div><strong class="winner-grade" style="background:${p.color}">${p.grade}상</strong><span class="winner-envelope">${String(w.envelope).padStart(2,'0')}번 봉투</span></article>`;}).join('')}</div>`;
+  $('participant-name').disabled = busy || !!attempt || !!result;
+  $('name-field').hidden = !!result; $('my-result').hidden = !result;
+  if (result) { const p = PRIZES.find(p=>p.grade===result.grade); $('my-result').style.background=p.color; $('my-result').innerHTML=`<span class="result-mini-emoji" aria-hidden="true">${p.emoji}</span><div><strong>${esc(result.name)}님은 ${result.grade}상 당첨!</strong><p>${esc(p.short)}</p></div><button class="small-button" data-action="show-result">결과 보기</button>`; }
+  $('draw-button').hidden = !!result;
+  // A retry may need to recover a committed last prize after the pool reached zero.
+  $('draw-button').disabled = busy || !state || (!attempt && state.remaining===0) || connectionError;
+  $('draw-button').innerHTML = busy ? '<span class="loading-flower" aria-hidden="true">✿</span> 행운을 꺼내는 중…' : attempt ? '내 추첨 결과 다시 확인하기' : state?.remaining===0 ? '모든 행운이 주인을 찾았어요' : selected ? `${String(selected).padStart(2,'0')}번 봉투로 행운 뽑기` : '이름을 적고 봉투를 골라 주세요';
+  $('draw-caption').textContent=result?'참여해 주셔서 감사해요. 선물 수령은 다솜에게 문의해 주세요!':'한 번 뽑은 쿠지는 되돌릴 수 없어요. 신중하게 골라 주세요 ♡';
+  $('connection-error').hidden=!connectionError;
+}
+async function refresh() {
+  if (demo) return;
+  try { const response=await fetch('/api/state',{cache:'no-store',signal:AbortSignal.timeout(12000)}); const data=await response.json(); if(!response.ok)throw new Error(); const changed=JSON.stringify(data)!==JSON.stringify(state)||connectionError; state=data;connectionError=false;if(changed)render(); }
+  catch {connectionError=true;render();}
+}
+$('envelopes').addEventListener('click',e=>{const button=e.target.closest('[data-envelope]');if(!button||button.disabled)return;selected=Number(button.dataset.envelope);showError('');render();document.querySelector(`[data-envelope="${selected}"]`)?.focus();});
+$('participant-name').addEventListener('input',()=>showError(''));
+$('participant-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void runDraw();}});
+$('retry-state').addEventListener('click',()=>void refresh());
+$('refresh-winners').addEventListener('click',async()=>{$('refresh-winners').disabled=true;await refresh();$('refresh-winners').disabled=false;});
+$('draw-button').addEventListener('click',()=>void runDraw());
+$('reset-demo').addEventListener('click',()=>{if(!demo)return;state=empty();result=null;attempt=null;selected=null;$('participant-name').value='';$('result-dialog').close();showError('');setTab('draw');render();});
+document.addEventListener('click',e=>{const action=e.target.closest('[data-action]')?.dataset.action;if(action==='draw-tab')setTab('draw');if(action==='show-result')showResult();if(action==='close-result')$('result-dialog').close();if(action==='winners-tab'){$('result-dialog').close();setTab('winners');$('tab-winners').focus();}if(action==='copy-result')void copyResult();});
+$('result-dialog').addEventListener('click',e=>{if(e.target===$('result-dialog'))$('result-dialog').close();});
+async function runDraw() {
+  if(busy||result)return;
+  const name=$('participant-name').value.trim();
+  if(!name){showError('행운의 주인공 이름을 먼저 적어 주세요.');$('participant-name').focus();return;}
+  if(!selected){showError('마음에 드는 봉투를 하나 골라 주세요.');return;}
+  if(!state||(!attempt&&state.remaining===0)||connectionError)return;
+  if([...name.normalize('NFKC')].length>16){showError('이름은 1~16자로 입력해 주세요.');return;}
+  busy=true;showError('');attempt??={name,envelope:selected,requestId:crypto.randomUUID()};
+  if(!demo)try{localStorage.setItem(STORE,JSON.stringify(attempt));}catch{}
+  render();
+  try {
+    let win;
+    if(demo){const pool=state.prizes.flatMap(p=>Array.from({length:p.remaining},()=>p.grade));win={name:attempt.name,envelope:attempt.envelope,grade:pool[Math.floor(Math.random()*pool.length)],createdAt:new Date().toISOString()};state={...state,remaining:state.remaining-1,winners:[win,...state.winners],prizes:state.prizes.map(p=>p.grade===win.grade?{...p,remaining:p.remaining-1}:p)};}
+    else{const response=await fetch('/api/draw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(attempt),signal:AbortSignal.timeout(18000)});const data=await response.json();if(!response.ok){if(response.status>=400&&response.status<500){attempt=null;try{localStorage.removeItem(STORE);}catch{}if(data.code==='ENVELOPE_TAKEN')selected=null;}throw new Error(data.error??'다시 시도해 주세요.');}win=data.winner;}
+    result=win;attempt=null;
+    await new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:850));
+    showResult();
+  }catch(reason){showError(reason instanceof Error&&!['TimeoutError','AbortError','TypeError'].includes(reason.name)?reason.message:'연결이 잠시 끊겼어요. 아래 버튼으로 같은 추첨을 다시 확인해 주세요.');}
+  finally{busy=false;render();if(!demo)void refresh();}
+}
+function showResult(){
+  if(!result)return;const p=PRIZES.find(p=>p.grade===result.grade);
+  $('result-content').innerHTML=`<button class="dialog-close" data-action="close-result" aria-label="당첨 결과 닫기">×</button><div class="confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="left:${(i*17+3)%100}%;background:${['#f4a5be','#ffcf46','#a8c9b6','#b7a4db'][i%4]};animation-delay:${i*.07}s;transform:rotate(${i*31}deg)"></i>`).join('')}</div>${demo?'<p class="demo-result-label">체험 결과 · 실제 당첨이 아닙니다</p>':''}<span class="result-label">행운이 도착했어요!</span><h2 id="result-heading">${esc(result.name)}님,<br><span>${result.grade}상</span> 당첨을 축하해요!</h2><div class="result-art" style="background:${p.color}"><span aria-hidden="true">${p.emoji}</span><b>${p.grade}상</b></div><h3>${esc(p.name)}</h3><p class="congrats">${esc(p.message)}</p><p class="collection">선물 수령은 다솜에게 문의해 주세요 ♡</p><button class="draw-button" data-action="copy-result">당첨 결과 복사하기</button><div class="result-links"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">상품 자세히 보기</a><button data-action="winners-tab">친구들 결과 보기</button></div>`;
+  if(!$('result-dialog').open)$('result-dialog').showModal();
+}
+async function copyResult(){if(!result)return;const p=PRIZES.find(p=>p.grade===result.grade);try{await navigator.clipboard.writeText(`2027년 새해 기념 다솜 쿠지\n${result.name}님 ${result.grade}상 당첨! ${p.name}\n${p.message}`);toast('당첨 결과를 복사했어요!');}catch{toast('화면을 캡처해서 결과를 남겨 주세요.');}}
+async function init(){
+  if(!demo){try{const saved=JSON.parse(localStorage.getItem(STORE)??'null');if(saved&&typeof saved.name==='string'&&Number.isInteger(saved.envelope)&&typeof saved.requestId==='string'){attempt=saved;selected=saved.envelope;$('participant-name').value=saved.name;const response=await fetch('/api/result?id='+encodeURIComponent(saved.requestId),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(response.ok){result=(await response.json()).winner;attempt=null;}else if(response.status===400){attempt=null;localStorage.removeItem(STORE);}}}catch{} }
+  render();await refresh();
+  if(!demo){setInterval(()=>{if(document.visibilityState==='visible')void refresh();},8000);window.addEventListener('focus',()=>void refresh());}
+}
+void init();
