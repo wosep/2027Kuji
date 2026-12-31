@@ -5,12 +5,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { draw, getState, getResult, applyRequestedTestReset } from '../lib/kuji.mjs';
 import worker from '../dist/server/index.js';
 import { PRIZES } from '../lib/prizes.mjs';
+import { RULES_VERSION } from '../lib/rules.mjs';
 function database() {
   const sqlite=new DatabaseSync(':memory:');
   for(const file of readdirSync(new URL('../drizzle/',import.meta.url)).filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync(new URL(`../drizzle/${file}`,import.meta.url),'utf8'));
   return {prepare(sql){const statement=sqlite.prepare(sql);let values=[];const bound={bind(...args){values=args;return bound;},async first(){return statement.get(...values)??null;},async all(){return {results:statement.all(...values)};}};return bound;}};
 }
-const request=(name,envelope,requestId=crypto.randomUUID(),origin='https://kuji.test')=>new Request('https://kuji.test/api/draw',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify({name,envelope,requestId})});
+const request=(name,envelope,requestId=crypto.randomUUID(),origin='https://kuji.test',acceptedRules=RULES_VERSION)=>new Request('https://kuji.test/api/draw',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify({name,envelope,requestId,acceptedRules})});
 test('simultaneous draws allocate exactly 20 rewards with the specified quantities',async()=>{
  const db=database();const replies=await Promise.all(Array.from({length:20},(_,i)=>draw(request(`친구${i}`,i+1),db)));
  assert.ok(replies.every(r=>r.status===201));const state=await getState(db);
@@ -49,7 +50,7 @@ test('invalid input and cross-site requests never consume a prize',async()=>{
 });
 test('built Worker serves demo, CSS, JS and real APIs without cross-contaminating inventory',async()=>{
  const DB=database();
- for(const path of ['/','/preview','/style.css','/theme.css','/app.js','/favicon.svg']){const r=await worker.fetch(new Request('https://kuji.test'+path),{DB});assert.equal(r.status,200);const text=await r.text();assert.ok(text.length>50);assert.ok(!text.includes('__PRIZE_CATALOG__'));}
+ for(const path of ['/','/join','/draw','/preview','/preview/join','/preview/draw','/style.css','/theme.css','/flow.css','/app.js','/favicon.svg']){const r=await worker.fetch(new Request('https://kuji.test'+path),{DB});assert.equal(r.status,200);const text=await r.text();assert.ok(text.length>50);assert.ok(!text.includes('__PRIZE_CATALOG__'));assert.ok(!text.includes('__RULES_VERSION__'));}
  assert.equal((await getState(DB)).remaining,20);
  const post=await worker.fetch(request('통합확인',8),{DB});assert.equal(post.status,201);
  const state=await worker.fetch(new Request('https://kuji.test/api/state'),{DB});assert.equal((await state.json()).remaining,19);
@@ -73,4 +74,12 @@ test('authorized test reset deletes only the selected old requests and pauses dr
  await applyRequestedTestReset(DB,config);assert.equal((await getState(DB)).remaining,18);
  assert.equal(await applyRequestedTestReset(DB,JSON.stringify({requestIds:[second],expiresAt:Date.now()-1})),false);
  assert.equal((await getResult(DB,second)).status,200);
+});
+test('new draws require current participation agreement, while existing results remain recoverable',async()=>{
+ const DB=database(),id=crypto.randomUUID();
+ for(const acceptedRules of [null,false,'old-rules']){const response=await draw(request('약속친구',1,id,'https://kuji.test',acceptedRules),DB);assert.equal(response.status,403);assert.equal((await response.json()).code,'AGREEMENT_REQUIRED');}
+ assert.equal((await getState(DB)).remaining,20);
+ assert.equal((await draw(request('약속친구',1,id),DB)).status,201);
+ const replay=await draw(request('약속친구',1,id,'https://kuji.test',null),DB);assert.equal(replay.status,200);assert.equal((await replay.json()).replay,true);
+ assert.equal((await getState(DB)).remaining,19);
 });

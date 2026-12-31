@@ -1,14 +1,16 @@
 import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PRIZES } from '../lib/prizes.mjs';
+import { RULES_VERSION } from '../lib/rules.mjs';
 const root = resolve(import.meta.dirname, '..');
 const read = path => readFile(resolve(root, path), 'utf8');
 await mkdir(resolve(root, 'dist/server'), { recursive: true });
 await mkdir(resolve(root, 'dist/.openai'), { recursive: true });
-const assets = { '/': await read('web/index.html'), '/preview': await read('web/index.html'), '/style.css': await read('web/style.css'), '/theme.css': await read('web/theme.css'), '/app.js': (await read('web/app.js')).replace('__PRIZE_CATALOG__', JSON.stringify(PRIZES)), '/favicon.svg': await read('public/favicon.svg') };
+const html=await read('web/index.html');
+const assets = { '/': html, '/join': html, '/draw': html, '/preview': html, '/preview/join': html, '/preview/draw': html, '/style.css': await read('web/style.css'), '/theme.css': await read('web/theme.css'), '/flow.css': await read('web/flow.css'), '/app.js': (await read('web/app.js')).replace('__PRIZE_CATALOG__', JSON.stringify(PRIZES)).replace('__RULES_VERSION__', JSON.stringify(RULES_VERSION)), '/favicon.svg': await read('public/favicon.svg') };
 const images = {};
 for(const prize of PRIZES){if(prize.image){const bytes=await readFile(resolve(root,'public'+prize.image));images[prize.image]={base64:bytes.toString('base64'),type:prize.image.endsWith('.webp')?'image/webp':prize.image.endsWith('.png')?'image/png':'image/jpeg'};}}
-const source = await read('lib/prizes.mjs') + '\n' + (await read('lib/kuji.mjs')).replace(/^import .*;\n/gm, '');
+const source = await read('lib/rules.mjs') + '\n' + await read('lib/prizes.mjs') + '\n' + (await read('lib/kuji.mjs')).replace(/^import .*;\n/gm, '');
 const worker = `\nconst ASSETS=${JSON.stringify(assets)};\nconst IMAGES=${JSON.stringify(images)};
 export default {async fetch(request,env){const path=new URL(request.url).pathname.replace(/\\/$/,'')||'/';
 try{
