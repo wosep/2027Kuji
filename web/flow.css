@@ -70,3 +70,6 @@ body{background:#000;background-image:none}
 @media(max-width:600px){.entry-screen .hero{padding:32px 0 4px}.entry-screen .hero h1{font-size:54px;margin:9px 0 0}.entry-screen .hero-art{width:330px;height:230px;transform:scale(.82);margin:-3px 0 -7px}.entry-screen .hero-description{font-size:15px}.entry-screen .entry-button{margin-top:24px;max-width:290px}.draw-screen .flow-heading h2{font-size:23px;line-height:1.6}.agreement-content h2{font-size:23px}.peel-dialog .result-content{padding:38px 20px 24px}.peel-dialog .result-content h2{font-size:22px}.peel-stage{height:155px}.peel-cover strong{font-size:38px}.peel-intro{font-size:13px;margin-bottom:26px}.site-wrap footer{padding-top:32px}}
 @media(max-width:360px){.entry-screen .hero h1{font-size:48px}.entry-screen .hero-art{transform:scale(.74);margin:-10px 0 -14px}.draw-screen .flow-heading h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.peel-stage.is-charging,.peel-stage.is-transforming,#result-dialog.is-revealed .result-art,#result-dialog.is-revealed h2{animation:none!important;box-shadow:none!important}.reveal-spark{animation:none!important}}
+
+/* Solid pink entry sparkles, with no white center or glow. */
+.entry-screen .title-spark,.entry-screen .hero-art .spark,.entry-screen .hero-art .art-flower,.entry-screen .hero-art .mini-heart{color:#f55bd2;text-shadow:none;filter:none}

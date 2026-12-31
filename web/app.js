@@ -4,7 +4,7 @@ const RULES_VERSION = __RULES_VERSION__;
 const TOTAL = PRIZES.reduce((n,p)=>n+p.count,0);
 const $ = id => document.getElementById(id);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const flower = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 39 24 61 32 39 39 32 61 24 39 3 32 24 24Z" fill="currentColor"/><path d="M32 18 36 28 46 32 36 36 32 46 28 36 18 32 28 28Z" fill="#fff2fc"/></svg>';
+const flower = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 39 24 61 32 39 39 32 61 24 39 3 32 24 24Z" fill="currentColor"/></svg>';
 document.querySelectorAll('[data-flower]').forEach(el => el.innerHTML = flower);
 const demo = location.pathname === '/preview' || location.pathname.startsWith('/preview/');
 const empty = () => ({ total: TOTAL, remaining: TOTAL, winners: [], prizes: PRIZES.map(p => ({ ...p, remaining: p.count })) });
